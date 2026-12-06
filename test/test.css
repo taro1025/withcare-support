@@ -55,6 +55,7 @@ h2 { margin:0 0 10px; font-size:18px; font-weight:800; }
 .list li:last-child { border-bottom:0; }
 .list .o { color:var(--pink); font-weight:800; font-size:18px; } .list .x { color:#4d8fd0; font-weight:800; font-size:18px; }
 .list strong { display:block; font-size:15px; } .list em { font-style:normal; color:var(--muted); display:block; margin-top:2px; }
+.list a.src { display:inline-block; margin:6px 0 0; font-size:12px; color:var(--muted); text-decoration:underline; }
 .app { display:grid; grid-template-columns:64px 1fr; gap:14px; align-items:center; text-align:left; margin-bottom:16px; }
 .app img { border-radius:15px; } .app strong { display:block; font-size:17px; line-height:1.45; } .app span { color:var(--muted); font-size:13px; }
 .about { margin-top:26px; color:#6b5552; font-size:13px; }

@@ -1,9 +1,11 @@
-// 生理の理解度テスト。流れ: 送る（彼女）→ 挑戦（彼氏）→ 1 問ずつ答え合わせ → 結果 → 彼女へ届ける。
-// 結果は URL の ?r= にだけ入れる（サーバーには保存しない）。?c=1 は彼女から届いたリンクの印。
+// 生理の理解度テスト。流れ: 送る（彼女）→ 挑戦（彼氏）→ 10 問に答える → 結果と答え合わせ → 彼女へ届ける。
+// 答え合わせは全問に答えたあとにまとめて出す（途中で正解を見せない。2026-12-06 本人の指示）。
+// 結果は URL の ?r= にだけ入れる（サーバーには保存しない）。?c=1 は彼女から届いたリンクの印。?v= は設問の版。
 (function () {
   var QUIZ = window.WC_QUIZ, RANKS = window.WC_RANKS;
   var BASE = "https://withcare.process-craft-ai.com/test/";
   var STORE = "https://apps.apple.com/jp/app/withcare/id6807024261";
+  var VERSION = "2"; // data.js の設問を変えたら上げる。版の違う結果のリンクでは答え合わせを出さない
   var app = document.getElementById("app");
   var state = { name: "", invited: false, answers: [] };
 
@@ -20,7 +22,7 @@
     var q = [];
     if (name) q.push("from=" + encodeURIComponent(name));
     else if (invited) q.push("c=1");
-    if (bits) q.push("r=" + bits);
+    if (bits) q.push("r=" + bits, "v=" + VERSION);
     if (mine) q.push("me=1");
     return q.length ? "?" + q.join("&") : "";
   }
@@ -65,11 +67,11 @@
       "<h1>" + sender + "から<br>テストが届きました</h1>" +
       '<p class="lead">生理のこと、どれだけ知ってる？<br>ホントかウソかの全10問・約2分。</p>' +
       '<button id="go" class="btn">挑戦する</button>' +
-      '<p class="note">1 問ごとに答え合わせが出ます。結果は' + sender + "に LINE で送れます。</p></section>");
+      '<p class="note">答え合わせは、10 問すべてに答えたあとに出ます。結果は' + sender + "に LINE で送れます。</p></section>");
     on("go", function () { startQuiz(name, true); });
   }
 
-  // ---- 設問と答え合わせ ----
+  // ---- 設問（正解は最後まで見せない） ----
   function startQuiz(name, invited) {
     state = { name: name, invited: invited, answers: [] };
     track("test_start", { invited: invited ? 1 : 0 });
@@ -87,23 +89,14 @@
     on("no", function () { answer(i, false); });
   }
   function answer(i, value) {
-    var ok = QUIZ[i].a === value;
-    state.answers[i] = ok ? 1 : 0;
-    viewAnswer(i, ok);
-  }
-  function viewAnswer(i, ok) {
-    var item = QUIZ[i], last = i === QUIZ.length - 1;
-    show(progress(i) + '<section class="card"><div class="mark' + (ok ? "" : " ng") + '"><small>' + (ok ? "せいかい" : "ざんねん") + "</small>" +
-      (ok ? "正解" : "不正解") + '</div><p class="truth">答えは「' + (item.a ? "ホント" : "ウソ") + "」</p>" +
-      '<p class="why">' + esc(item.why) + '</p><p class="src">出典: <a target="_blank" rel="noopener nofollow" href="' + esc(item.src[1]) + '">' + esc(item.src[0]) + "</a></p>" +
-      '<button id="next" class="btn">' + (last ? "結果を見る" : "つぎの問題へ") + "</button></section>");
-    on("next", function () { return last ? finish() : viewQuestion(i + 1); });
+    state.answers[i] = QUIZ[i].a === value ? 1 : 0;
+    return i === QUIZ.length - 1 ? finish() : viewQuestion(i + 1);
   }
   function finish() {
     var bits = state.answers.join("");
     track("test_complete", { score: bits.split("1").length - 1, invited: state.invited ? 1 : 0 });
     history.replaceState(null, "", location.pathname + query(state.name, bits, state.invited, true));
-    viewResult(state.name, bits, state.invited, true);
+    viewResult(state.name, bits, state.invited, true, true);
   }
 
   // ---- 結果 ----
@@ -117,7 +110,8 @@
     return '<ul class="list">' + QUIZ.map(function (item, i) {
       var ok = bits.charAt(i) === "1";
       return '<li><span class="' + (ok ? "o" : "x") + '">' + (ok ? "○" : "×") + "</span><div><strong>" + esc(item.q) + "</strong><em>答えは「" +
-        (item.a ? "ホント" : "ウソ") + "」。" + esc(item.why) + "</em></div></li>";
+        (item.a ? "ホント" : "ウソ") + "」。" + esc(item.why) + '</em><a class="src" target="_blank" rel="noopener nofollow" href="' +
+        esc(item.src[1]) + '">出典: ' + esc(item.src[0]) + "</a></div></li>";
     }).join("") + "</ul>";
   }
   function appCard(placement) {
@@ -134,14 +128,19 @@
       '<div class="row"><a id="x" class="btn x" target="_blank" rel="noopener" href="' + esc(xUrl(text + " #生理の理解度テスト", BASE)) + '">Xでポスト</a>' +
       '<button id="copy" class="btn dark">リンクをコピー</button></div>';
   }
-  function viewResult(name, bits, invited, mine) {
+  // 版の違う結果（設問を変える前のリンク）には、今の設問の答え合わせを出さない
+  function reviewCard(bits, current) {
+    if (!current) return '<section class="card"><h2>答え合わせ</h2><p class="copy">この結果は、問題を新しくする前のものです。' +
+      '新しい問題で解き直すと、答え合わせが見られます。</p><a class="btn" href="' + BASE + '?c=1">新しい問題で解く</a></section>';
+    return '<section class="card"><h2>答え合わせ</h2>' + reviewList(bits) + "</section>";
+  }
+  function viewResult(name, bits, invited, mine, current) {
     var score = bits.split("1").length - 1, rank = rankOf(score);
     var head = mine ? "あなたの理解度" : who(name, invited) + "の理解度";
     show('<section class="card"><p class="eyebrow">' + head + "</p>" + ring(score) +
       '<p class="rank">' + rank.title + '</p><p class="copy">' + rank.copy + "</p>" +
       (mine ? deliver(name, bits, invited, score, rank) : '<hr class="sep"><p class="turn">まちがえた所を、ふたりで話してみよう</p>') +
-      "</section>" + appCard(mine ? "test_result" : "test_result_shared") +
-      '<section class="card"><h2>答え合わせ</h2>' + reviewList(bits) + "</section>" +
+      "</section>" + reviewCard(bits, current) + appCard(mine ? "test_result" : "test_result_shared") +
       '<section class="card"><p class="turn">' + "じぶんもテストを送る？" + '</p><a class="btn" href="' + BASE + '">テストを送る</a></section>');
     bindShare(link(name, bits, invited));
     if (!mine) track("test_result_view", { score: score });
@@ -156,7 +155,7 @@
     var p = new URLSearchParams(location.search), name = cleanName(p.get("from")), bits = p.get("r") || "";
     var invited = Boolean(name) || p.get("c") === "1";
     var valid = new RegExp("^[01]{" + QUIZ.length + "}$").test(bits);
-    if (valid) return viewResult(name, bits, invited, p.get("me") === "1");
+    if (valid) return viewResult(name, bits, invited, p.get("me") === "1", p.get("v") === VERSION);
     return invited ? viewChallenge(name) : viewSend();
   }
   route();
