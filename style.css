@@ -93,9 +93,16 @@ nav a {
 
 .lang-switch {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 0 14px;
   font-size: 0.9rem;
+}
+
+/* 4 言語になっても 320px 幅で 1 行に収め、「日本語」が縦に折れないようにする */
+.lang-switch a {
+  margin: 0 0 8px;
+  white-space: nowrap;
 }
 
 .lang-switch a[aria-current="page"] {
