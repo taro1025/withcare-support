@@ -50,7 +50,12 @@ aio-writer ではなく手で書いている。**公平な比較記事ではな�
 - 監督機関は、独は「州のデータ保護機関」、仏は CNIL（苦情の窓口 https://www.cnil.fr/fr/adresser-une-plainte ）を名指ししている
 - 緊急時の相談先は国ごと。独は TelefonSeelsorge など、仏は 3114（フランス）・0800 32 123（ベルギー）・143（スイス。通話料は電話会社によりかかるので「無料」とは書いていない）
 - フランス語版は丁寧語（vous）で、記号まわりの空白は仏式（`:` の前と `« »` の内側は U+00A0、`; ? !` の前は U+202F）。手で直すときも崩さない
-- フランス語版に出てくるアプリの画面名（Réglages → Supprimer le compte、« Écrire les jours de règles dans Santé »、abonnement Couple）は、アプリのフランス語の表示と合わせる。アプリ側の訳を変えたらここも直す
+- フランス語版に出てくるアプリの画面名は、アプリのフランス語の表示（`~/WithCare/WithCare/Resources/Localizable.xcstrings` の `fr`）と同じ語にしている。アプリ側の訳を変えたらここも直す。
+  ふたりプラン＝« Abonnement Duo »（文中は l’abonnement Duo、年額・月額は « Annuel » / « Mensuel »）、記録する人＝« Je note mon cycle »、見守る人＝« J’accompagne quelqu’un »、
+  設定＝Réglages → Supprimer le compte、ヘルスケアへの書き出し＝« Ajouter les jours de règles à Santé »（Apple Santé）、通報・ブロック＝« Signaler » / « Bloquer cette personne »、
+  記録＝entrée、ペア連携＝comptes reliés、通院記録＝notes de consultation、おりもの＝pertes blanches
+- フランス語のプライバシーポリシーだけ、フランスの法律（loi Informatique et Libertés 第 85 条）にある「死後のデータの扱いを指示できる権利」を 7 章に 1 段落で書いている（案内だけで、こちらの義務は足していない）
+- 最終更新日は中身が変わったときだけ動かす。訳語の直しだけなら動かさない。2026-12-18 にフランス語のプライバシーポリシーだけ第 85 条の段落を足したので、その最終更新日は 2026-12-18（ほかの言語と仏語の規約・ガイドラインは今までの日付のまま）
 - EU・英国の代理人（Art. 27）は置いていない。置いたら英独仏のプライバシーポリシーの 1 章に書く
 - 日本語の 4 ページは、ブラウザの第一言語が日本語でない人を `en/`（ドイツ語なら `de/`、フランス語なら `fr/`）へ移す（`<head>` の先頭のスクリプト。GA より前に置いているので、移す人には Cookie を置かない）。
   言語の切り替えで「日本語」を選ぶと `?lang=ja` が付き、その端末では以後移さない（localStorage の `wc-lang`）。検索エンジンのクローラーは移さない
