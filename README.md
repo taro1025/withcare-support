@@ -1,6 +1,6 @@
 # withcare-support
 
-WithCare のサポート・プライバシーポリシー・利用規約の静的サイト（GitHub Pages）。
+WithCare のサポート・プライバシーポリシー・利用規約の静的サイト（https://withcare-app.com/ ）。
 
 ## アクセス解析
 
@@ -8,9 +8,14 @@ GA4（プロパティ「記事サイト（aio-writer）」`556990736`、測定 I
 Google シグナルと広告のパーソナライズは切っている。プライバシーポリシーにも書いてある。
 記事ごとの閲覧数は `~/asc-insight` が毎日取り込み、週次の改善提案に使う。
 
-## 公開のしかた（2026-11-07 から GitHub Actions）
+## 公開のしかた（2026-12-29 に独自ドメインへ移転）
 
-GitHub Pages は Actions でビルドする（`.github/workflows/pages.yml`。Pages の設定は build_type=workflow）。main に push すると、
+- 本番は Vercel の `withcare-support`。main に push すると `bash tools/build.sh` で公開用の dist を作る。DNS は AWS Route 53。新ドメインの登録・自動更新も Route 53。
+- `withcare.process-craft-ai.com` と `www.withcare-app.com` は Vercel のドメイン設定で同一パスへ 301 転送する。配信済みのアプリが法務ページを開くので、旧ドメインの DNS と転送は維持する。
+- GitHub Pages の CNAME は従来のまま。古い `taro1025.github.io/withcare-support/` のリンクから旧ドメインを経由できるように残す。新しい記事と Search Console の設定は `~/aio-writer`。
+- 公開前の確認は `node --test tools/*.test.mjs` と `bash tools/build.sh`。
+
+GitHub Pages 用のコピーも Actions（`.github/workflows/pages.yml`）で同じ手順でビルドする。
 `tools/enhance.mjs` が公開用のコピーに次のものを足してから公開する。記事 HTML・記事一覧・`articles/article.css`・`sitemap.xml` は
 aio-writer が公開のたびに書き直すため、リポジトリのファイルではなく公開の直前に足している（何度流しても同じ結果になる）。
 

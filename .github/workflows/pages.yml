@@ -28,11 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tools/enhance.mjs .
+      - run: bash tools/build.sh
       - uses: actions/configure-pages@v5
-      - run: rm -rf .git .github tools
+      - run: cp CNAME dist/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

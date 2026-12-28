@@ -14,11 +14,12 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SITE = {
   name: "WithCare",
   tagline: "カップルで生理周期・体調を共有するアプリ",
-  baseUrl: "https://withcare.process-craft-ai.com",
+  baseUrl: "https://withcare-app.com",
 };
 const MARK = 'data-enhanced="1"';
 // GA4 はイベントを数秒ためてから送り、ページが隠れたときは送るが、同じタブで別のページへ移ると送らずに捨てる
@@ -173,7 +174,8 @@ export function rewriteSitemap(root, xml, articles) {
 
 function commitDate(root, rel) {
   try {
-    return execFileSync("git", ["log", "-1", "--format=%cs", "--", rel], { cwd: root, encoding: "utf8" }).trim();
+    const cwd = fs.existsSync(path.join(root, ".git")) ? root : fileURLToPath(new URL("../", import.meta.url));
+    return execFileSync("git", ["log", "-1", "--format=%cs", "--", rel], { cwd, encoding: "utf8" }).trim();
   } catch {
     return "";
   }

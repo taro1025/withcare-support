@@ -3,7 +3,7 @@
 // 結果は URL の ?r= にだけ入れる（サーバーには保存しない）。?c=1 は彼女から届いたリンクの印。?v= は設問の版。
 (function () {
   var QUIZ = window.WC_QUIZ, RANKS = window.WC_RANKS;
-  var BASE = "https://withcare.process-craft-ai.com/test/";
+  var BASE = "https://withcare-app.com/test/";
   var STORE = "https://apps.apple.com/jp/app/withcare/id6807024261";
   var VERSION = "2"; // data.js の設問を変えたら上げる。版の違う結果のリンクでは答え合わせを出さない
   var app = document.getElementById("app");

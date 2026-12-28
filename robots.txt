@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://withcare.process-craft-ai.com/sitemap.xml
+Sitemap: https://withcare-app.com/sitemap.xml
